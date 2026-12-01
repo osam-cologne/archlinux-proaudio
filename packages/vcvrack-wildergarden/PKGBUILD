@@ -4,7 +4,7 @@
 _slug=wildergarden
 _name=wildergarden-vcv
 pkgname=vcvrack-wildergarden
-pkgver=2.1.0
+pkgver=2.2.1
 pkgrel=1
 pkgdesc='Wildergarden VCV Rack modules'
 arch=(aarch64 x86_64)
@@ -13,11 +13,17 @@ license=(GPL-3.0-or-later)
 groups=(pro-audio vcvrack-plugins)
 depends=(gcc-libs vcvrack)
 makedepends=(git jq simde zstd)
-source=("git+https://github.com/ArdenButterfield/$_name#tag=v$pkgver")
-sha256sums=('d166d77d098aca8df3fd62236d41b06011a7075f71df6176353048ff0f46e68b')
+# get release commit from https://github.com/VCVRack/library/issues/821
+_commit=d64af98f57163890cc190f9503c0bb0d3d25fb14
+source=("git+https://github.com/ArdenButterfield/$_name#commit=$_commit")
+sha256sums=('93a727d2951beec4b3910a57aebd12f9978781a57ea7ca5cbafa05c21d416b87')
 
 prepare() {
   cd $_name
+  if [ $(jq -r .version plugin.json) != $pkgver ]; then
+    echo "Make sure to update _commit"
+    false
+  fi
   # remove common license
   rm LICENSE
 }
