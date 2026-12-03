@@ -19,6 +19,8 @@ prepare() {
   cd $pkgname-$pkgver
   rm -r Resources/Libs
   ln -s /usr/share/faust Resources/Libs
+  # rebuild vendored tree from flattened libs
+  make -C Resources application.qrc
 }
 
 build() {
