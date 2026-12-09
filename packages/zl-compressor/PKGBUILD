@@ -1,0 +1,105 @@
+# Maintainer: OSAMC <https://github.com/osam-cologne/archlinux-proaudio>
+# Contributor: Christopher Arndt <osam -at- chrisarndt -dot- de>
+
+_projname=ZLCompressor
+pkgbase=zl-compressor
+pkgname=($pkgbase $pkgbase-lv2 $pkgbase-standalone $pkgbase-vst3)
+pkgver=0.6.1
+pkgrel=1
+pkgdesc='Dynamic range compressor and expander plugin by ZL Audio'
+arch=(x86_64 aarch64)
+url="https://zl-audio.github.io/plugins/${pkgbase/-/}/"
+license=(AGPL-3.0-only)
+depends=(fontconfig freetype2 glibc libgcc libstdc++ libx11 libxcomposite libxcursor libxi libxinerama libxrandr)
+makedepends=(alsa-lib clang21 cmake ninja)
+options=(!lto)
+groups=(zl-audio pro-audio)
+_juce_hash='e4b04d7d2ffea1e780eb5ac4288f7bd2ae7a1961'
+_highway_hash='2607d3b5b0113992fe84d3848859eae13b3b52c1'
+_zldsp_fft_hash='b741fb7ac6ecdb9ea935730aa34fa89602f3e52f'
+source=("$_projname-$pkgver.tar.gz::https://github.com/ZL-Audio/$_projname/archive/refs/tags/$pkgver.tar.gz"
+        "JUCE-$_juce_hash.tar.gz::https://github.com/ZL-Audio/JUCE/archive/$_juce_hash.tar.gz"
+        "highway-$_highway_hash.tar.gz::https://github.com/ZL-Audio/highway/archive/$_highway_hash.tar.gz"
+        "zldsp_fft-$_zldsp_fft_hash.tar.gz::https://github.com/ZL-Audio/zldsp_fft/archive/$_zldsp_fft_hash.tar.gz"
+        'zl-compressor-pkgversion.cmake')
+sha256sums=('d44ff35e5d41f3589ebb07d4c3c0a29284407cfc505d7081beb10b7838242c6f'
+            '00b5b7977d0cf6f0cc2cdf4e5db43961feb1009a35b7c5e9fcfbe3ac28ec81fc'
+            '741d705781e0b3e406beda8f1f994fbae01321237ce8023a1ad90fbaf7940c25'
+            '3a002ff9cba82ff8206be1df1a10e690f595e15cfeb0fc6bff930b3d6e71b9b4'
+            'daddff827d9249b62d7134b772c0346352c8ba3ae89dc09943325b1db9b661f7')
+install=$pkgbase.install
+
+prepare() {
+  cd $_projname-$pkgver
+  rm -rf JUCE; ln -sf "$srcdir"/JUCE-$_juce_hash JUCE
+  rm -rf highway; ln -sf "$srcdir"/highway-$_highway_hash highway
+  rm -rf zldsp_fft; ln -sf "$srcdir"/zldsp_fft-$_zldsp_fft_hash zldsp_fft
+
+  sed -e 's/GitVersion/PkgVersion/' -i CMakeLists.txt
+  cp -f "$srcdir"/zl-compressor-pkgversion.cmake cmake-includes/PkgVersion.cmake
+}
+
+build() {
+  if [[ "$CARCH" = "x86_64" ]]; then
+    ZL_HWY_STATIC_TARGET="${ZL_HWY_STATIC_TARGET:-AVX2}"
+  elif [[ "$CARCH" = "aarch64" ]]; then
+    ZL_HWY_STATIC_TARGET="${ZL_HWY_STATIC_TARGET:-NEON}"
+  else
+    echo "Unsupported architecture: $CARCH"
+    exit 1
+  fi
+  
+  cmake \
+    -B $pkgbase-build \
+    -S $_projname-$pkgver \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -G Ninja \
+    -Wno-author \
+    -DCMAKE_C_COMPILER=/usr/lib/llvm21/bin/clang-21 \
+    -DCMAKE_C_FLAGS="$CFLAGS" \
+    -DCMAKE_CXX_COMPILER=/usr/lib/llvm21/bin/clang++ \
+    -DCMAKE_CXX_FLAGS="$CXXFLAGS" \
+    -DCMAKE_SKIP_INSTALL_RPATH=YES \
+    -DZL_HWY_STATIC_TARGET="$ZL_HWY_STATIC_TARGET" \
+    -DZL_MAX_OVERSAMPLE_RATE=3 \
+    -DZL_COMP_VERSION="$pkgver" \
+    -DZL_COMP_HASH="0000000" \
+    -DZL_JUCE_COPY_PLUGIN=FALSE \
+    -DZL_JUCE_FORMATS="VST3;LV2;Standalone"
+  cmake --build $pkgbase-build
+}
+
+package_zl-compressor() {
+  depends=($pkgbase-lv2 $pkgbase-standalone $pkgbase-vst3)
+}
+
+package_zl-compressor-lv2() {
+  pkgdesc+=' - LV2'
+  groups+=(lv2-plugins)
+  depends+=(libfontconfig.so libfreetype.so)
+  optdepends+=('lv2-host: to load LV2 plugin')
+  install -vDm 644 "$pkgbase-build"/${_projname}_artefacts/LV2/"ZL Compressor.lv2"/*.ttl \
+    -t "$pkgdir"/usr/lib/lv2/"ZL Compressor.lv2"
+  install -vDm 755 "$pkgbase-build"/${_projname}_artefacts/LV2/"ZL Compressor.lv2"/*.so \
+    -t "$pkgdir"/usr/lib/lv2/"ZL Compressor.lv2"
+}
+
+package_zl-compressor-standalone() {
+  pkgdesc+=' - Standalone'
+  optdepends+=('jack: to use with JACK')
+  depends+=(libasound.so libfontconfig.so libfreetype.so)
+  install -vDm 755 $pkgbase-build/${_projname}_artefacts/Standalone/"ZL Compressor"\
+    -t "$pkgdir"/usr/bin
+  ln -sfv "ZL Compressor" "$pkgdir"/usr/bin/$pkgbase
+}
+
+package_zl-compressor-vst3() {
+  pkgdesc+=' - VST3'
+  groups+=(vst3-plugins)
+  depends+=(libfontconfig.so libfreetype.so)
+  optdepends+=('vst3-host: to load VST3 plugin')
+  replaces+=($pkgbase-vst)
+  install -vDm 755 \
+    "$pkgbase-build"/${_projname}_artefacts/VST3/"ZL Compressor.vst3"/Contents/$CARCH-linux/*.so \
+    -t "$pkgdir/usr/lib/vst3/ZL Compressor.vst3/Contents/$CARCH-linux"
+}

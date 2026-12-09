@@ -1,0 +1,4 @@
+[zl-compressor]
+source = "github"
+github = "ZL-Audio/ZLCompressor"
+use_max_tag = true
