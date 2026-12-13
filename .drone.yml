@@ -546,6 +546,15 @@ steps:
     volumes:
       - name: pkgdb
         path: /var/lib/pacman/sync
+    environment:
+      GIT_AUTHOR_NAME:
+        from_secret: gh-app-name
+      GIT_AUTHOR_EMAIL:
+        from_secret: gh-app-email
+      GIT_COMMITTER_NAME:
+        from_secret: gh-app-name
+      GIT_COMMITTER_EMAIL:
+        from_secret: gh-app-email
     commands:
       - source tools/build-env.sh
       - pacman -Sy && pacman-key --init && pacman -S --noconfirm --needed archlinux-keyring git github-cli jq nvchecker pacman-contrib
