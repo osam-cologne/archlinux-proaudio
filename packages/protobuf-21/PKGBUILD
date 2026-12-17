@@ -14,13 +14,13 @@ _name=protobuf
 pkgbase=protobuf-21
 pkgname=(protobuf-21 python-protobuf-21)
 pkgver=21.12
-pkgrel=6
+pkgrel=7
 pkgdesc='Protocol Buffers (legacy)'
 arch=(aarch64 x86_64)
 url='https://developers.google.com/protocol-buffers/'
 license=(BSD-3-Clause)
 depends=(abseil-cpp11 gcc-libs glibc zlib)
-makedepends=(cmake python-build python-installer python-setuptools python-wheel)
+makedepends=(cmake python-build python-installer python-pkg-resources python-setuptools python-wheel)
 source=("https://github.com/protocolbuffers/$_name/archive/v$pkgver/$_name-$pkgver.tar.gz"
         "python3.11.patch::https://github.com/protocolbuffers/$_name/commit/da973aff.patch"
         "fix-abi.patch::https://github.com/protocolbuffers/$_name/commit/101b6199.patch")
@@ -46,7 +46,7 @@ build() {
     -D protobuf_BUILD_SHARED_LIBS=ON
     -D protobuf_BUILD_TESTS=OFF
     -S $_name-$pkgver
-    -W no-dev
+    -W no-author
   )
 
   cmake "${cmake_options[@]}"
