@@ -4,7 +4,7 @@
 _slug=computerscare
 _name=computerscare-vcv-modules
 pkgname=vcvrack-computerscare
-pkgver=2.4.4
+pkgver=2.4.5
 pkgrel=1
 pkgdesc='Computerscare VCV Rack modules'
 arch=(aarch64 x86_64)
@@ -14,7 +14,7 @@ groups=(pro-audio vcvrack-plugins)
 depends=(gcc-libs vcvrack)
 makedepends=(simde zstd)
 source=("$pkgname-$pkgver.tar.gz::https://github.com/freddyz/$_name/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('35a8f710777548cfc8969da58d15a166c0334993e3dcd2ffcb95f1426686fbeb')
+sha256sums=('a664a50b600a272907bd6e649e83209428e6fb834df38e92a456db748e10e3d1')
 
 build() {
   cd $_name-$pkgver
