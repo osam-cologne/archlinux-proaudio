@@ -3,7 +3,7 @@
 # Contributor: Christopher Arndt <aur -at -chrisarndt -dot- de>
 
 pkgname=neural-amp-modeler-lv2
-pkgver=0.2.3
+pkgver=0.2.4
 pkgrel=1
 pkgdesc='Neural Amp Modeler (NAM) LV2 plugin'
 arch=(aarch64 x86_64)
@@ -33,7 +33,7 @@ source=("$pkgname-$pkgver.tar.gz::https://github.com/mikeoliphant/$pkgname/archi
         "math_approx-${_modules[math_approx]}.tar.gz::https://github.com/Chowdhury-DSP/math_approx/archive/${_modules[math_approx]}.tar.gz"
         "xsimd-${_modules[xsimd]}.tar.gz::https://github.com/xtensor-stack/xsimd/archive/${_modules[xsimd]}.tar.gz"
 )
-sha256sums=('31fda69179c31afe8a909437cd447db40997b9bd1b372999475826d8b455bc98'
+sha256sums=('c812311eb9f0e069014ddd7af0dc318d27570b66c594301514142cfa535a137d'
             '70f9a5278c7803ede3389f918a38b835e13c9262f5c1ba7481ea43029005e25e'
             '4e9998ae116c3805089165d7da8c5f79ee004771731fa44e47dde30f96eab276'
             '76f7f6160e681acbb4dd1fff4cfc23a3b61f51f0df2f8b3b5449c010628e4013'
