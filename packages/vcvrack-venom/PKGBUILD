@@ -4,7 +4,7 @@
 _slug=Venom
 _name=VenomModules
 pkgname=vcvrack-venom
-pkgver=2.17.7
+pkgver=2.17.9
 pkgrel=1
 pkgdesc='Venom VCV Rack modules'
 arch=(aarch64 x86_64)
@@ -14,7 +14,7 @@ groups=(pro-audio vcvrack-plugins)
 depends=(gcc-libs vcvrack)
 makedepends=(git simde zstd)
 source=("git+https://github.com/DaveBenham/$_name#tag=v$pkgver")
-sha256sums=('9192e62974d8f5e43c91aa24077dca0b3b370a56b34aa5ad7b41916632638376')
+sha256sums=('769a0a19ad5fd2fd6d6edb8abe08c67ba39109999e5f7718040b50dc985d0389')
 
 prepare() {
   cd $_name
