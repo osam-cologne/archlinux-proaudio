@@ -10,7 +10,7 @@ arch=(x86_64 aarch64)
 url='https://dougal-s.github.io/Aether'
 license=(MIT)
 groups=(lv2-plugins pro-audio)
-depends=(libgcc libstdc++ libglvnd libx11)
+depends=(glibc libgcc libglvnd libstdc++ libx11)
 makedepends=(cmake glu md4c)
 checkdepends=(lv2lint)
 optdepends=('lv2-host: for running the plugin')
@@ -26,6 +26,7 @@ sha256sums=('9c377f9c1feb7fbee055ef2d0d733b6d37b11fe5d92064043afecf282b440a01'
             'a80569d0f3d28dd18b76681ef17e2a7d99450d30169f30ce2fda3425ef22a467')
 # these need to be extracted to the expected paths
 noextract=("pugl-$_pugl_ref.tar.gz" "nanovg-$_nanovg_ref.tar.gz")
+_plugin_uri='htttp://github.com/Dougal-s/Aether'
 
 prepare() {
   cd $_projectname-$pkgver
@@ -38,20 +39,35 @@ prepare() {
 }
 
 build() {
-  cmake -B build -S $_projectname-$pkgver \
+  cmake \
+    -B $_projectname-build \
+    -S $_projectname-$pkgver \
     -DCMAKE_BUILD_TYPE='Release' \
     -DCMAKE_INSTALL_PREFIX='/usr' \
-    -Wno-dev
-  cmake --build build
+    -Wno-author
+  cmake --build $_projectname-build
 
   cd $_projectname-$pkgver/usermanual
   md2html -f --github USERMANUAL.md > index.html
 }
 
 check() {
-  lv2lint -Mpack -I build/$pkgname \
-    -t "UI Symbols" \
-    http://github.com/Dougal-s/Aether
+  cd $_projectname-build
+
+  local lv2specs=(
+    atom buf-size core data-access dynmanifest event instance-access log midi
+    morph options parameters patch port-groups port-props resize-port schemas
+    state time ui units uri-map urid worker)
+
+  mkdir -p .lv2
+
+  for spec in ${lv2specs[@]}; do
+    ln -vsf /usr/lib/lv2/$spec.lv2 .lv2
+  done
+
+  ln -vsf "${PWD}"/$pkgname .lv2
+  echo "Checking $pkgname with lv2lint ..."
+  LV2_PATH="${PWD}/.lv2" lv2lint -M pack -t "UI Symbols" "$_plugin_uri"
 }
 
 package() {
@@ -61,7 +77,7 @@ package() {
   install -vDm644 LICENSE.md -t "$pkgdir"/usr/share/licenses/$pkgname
   install -vDm644 usermanual/* -t "$pkgdir"/usr/share/doc/$pkgname
 
-  cd "$srcdir"/build/$pkgname
+  cd "$srcdir"/$_projectname-build/$pkgname
   install -vDm755 *.so -t "$pkgdir"/usr/lib/lv2/$pkgname
   install -vDm644 *.ttl -t "$pkgdir"/usr/lib/lv2/$pkgname
   install -d "$pkgdir"/usr/lib/lv2/$pkgname/fonts
