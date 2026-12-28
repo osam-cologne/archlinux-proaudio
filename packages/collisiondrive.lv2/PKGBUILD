@@ -4,13 +4,13 @@
 _name=CollisionDrive
 pkgname=${_name,,}.lv2
 pkgver=0.1
-pkgrel=1
+pkgrel=2
 pkgdesc='A modern overdrive with built-in noise gate guitar pedal LV2 plugin'
 arch=(aarch64 x86_64)
 url="https://github.com/brummer10/$_name"
-license=(0BSD GPL3)
+license=(0BSD GPL-3.0-only)
 groups=(lv2-plugins pro-audio)
-depends=(cairo glibc gcc-libs libx11)
+depends=(cairo glibc libgcc libstdc++ libx11)
 makedepends=(lv2 xxd)
 checkdepends=(lv2lint)
 optdepends=('lv2-host: for loading the LV2 plugin')
@@ -25,7 +25,21 @@ build() {
 
 check() {
   cd $_name.lv2_$pkgver
-  lv2lint -M pack -I $_name/$_name.lv2 "$_plugin_uri"
+
+  local lv2specs=(
+    atom buf-size core data-access dynmanifest event instance-access log midi
+    morph options parameters patch port-groups port-props resize-port schemas
+    state time ui units uri-map urid worker)
+
+  mkdir -p .lv2
+
+  for spec in ${lv2specs[@]}; do
+    ln -vsf /usr/lib/lv2/$spec.lv2 .lv2
+  done
+
+  ln -vsf "${PWD}"/$_name/$_name.lv2 .lv2
+  echo "Checking $_name.lv2 with lv2lint ..."
+  LV2_PATH="${PWD}/.lv2" lv2lint -M pack "$_plugin_uri"
 }
 
 package() {

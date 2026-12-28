@@ -5,12 +5,12 @@ _name=clap-host
 # clap-host as pkgname is not ideal due to other hosts using that as a virtual provides
 pkgname=clap-example-host
 pkgver=1.0.3
-pkgrel=3
+pkgrel=4
 pkgdesc='CLAP example audio plugin host'
 arch=(aarch64 x86_64)
 url='https://github.com/free-audio/clap-host'
 license=(MIT)
-depends=(gcc-libs qt6-base)
+depends=(glibc libgcc libstdc++ qt6-base)
 makedepends=(catch2-v2 cmake rtaudio rtmidi)
 provides=(clap-host)
 groups=(pro-audio)
@@ -36,7 +36,7 @@ build() {
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCLAP_BUILD_TESTS=On \
     -DCLAP_HOST_BINARY=clap-example-host \
-    -Wno-dev
+    -Wno-author
   cmake --build build-$pkgname --target clap-host clap-tests
 }
 
