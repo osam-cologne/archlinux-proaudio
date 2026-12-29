@@ -1,0 +1,5 @@
+[reevr]
+source = "github"
+github = "tiagolr/reevr"
+use_max_tag = true
+prefix = "v"
