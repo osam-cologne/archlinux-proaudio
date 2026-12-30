@@ -48,6 +48,7 @@ pluginval
 protobuf-21
 python-miditk-smf
 python-pyjacklib
+qdelay
 qjackcapture
 rakarrack-plus
 ratatouille
