@@ -1,0 +1,5 @@
+[filtr]
+source = "github"
+github = "tiagolr/filtr"
+use_max_tag = true
+prefix = "v"
