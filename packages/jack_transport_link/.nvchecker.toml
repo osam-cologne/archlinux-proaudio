@@ -2,5 +2,6 @@
 source = "github"
 github = "x37v/jack_transport_link"
 use_max_tag = true
-sort_version_key = "awesomeversion"
 prefix = "v"
+from_pattern = "-(.*?)\\.(\\d+)"
+to_pattern = ".\\1.\\2"
