@@ -2,8 +2,8 @@
 # Contributor: Christopher Arndt <aur -at- chrisarndt -dot- de>
 
 pkgname=jack_transport_link
-_pkgver=0.0.14-linkaudio.5
-pkgver=${_pkgver/-/.}
+pkgver=0.0.14.beta.1
+_pkgver=${pkgver/.beta/-beta}
 pkgrel=1
 pkgdesc='A bridge between Ableton Link to and from JACK transport'
 arch=(aarch64 x86_64)
@@ -13,7 +13,7 @@ groups=(pro-audio)
 depends=(glibc jack libgcc libstdc++)
 makedepends=(cmake)
 source=("$url/releases/download/v$_pkgver/$pkgname-v$_pkgver-src.tar.gz")
-sha256sums=('0858fafff9d082c8bbab5290f5c5a90d87e435a7cb9e7272ad45c42631352d86')
+sha256sums=('922db65320a4f0a676637ea4fd40d338ca32a558c906dc80b5460248db994469')
 
 build() {
   local cmake_options=(
