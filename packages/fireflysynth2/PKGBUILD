@@ -14,7 +14,7 @@ url="https://firefly-synth.com/"
 license=(MIT)
 depends=(fontconfig freetype2 glibc libgcc libstdc++ libx11 libxcursor libxext libxi
          libxrandr libxrender libxinerama)
-makedepends=(alsa-lib cmake ninja)
+makedepends=(alsa-lib cmake ninja vst3sdk)
 groups=(pro-audio)
 _juce_hash='7aae7d8e8deb8413bb01633d2795ef9974a181c5'
 _clap_hash='a47f6badb49d948fd009998f28309cdab78979c9'
@@ -33,11 +33,6 @@ source=("$pkgbase-$pkgver.tar.gz::https://github.com/sjoerdvankreel/firefly-synt
         "JUCE-$_juce_hash.tar.gz::https://github.com/sjoerdvankreel/JUCE/archive/$_juce_hash.tar.gz"
         "MTS-ESP-$_mts_esp_hash.tar.gz::https://github.com/sjoerdvankreel/MTS-ESP/archive/$_mts_esp_hash.tar.gz"
         "readerwriterqueue-$_readerwriterqueue_hash.tar.gz::https://github.com/sjoerdvankreel/readerwriterqueue/archive/$_readerwriterqueue_hash.tar.gz"
-        "vst3sdk-$_vst3sdk_hash.tar.gz::https://github.com/sjoerdvankreel/vst3sdk/archive/$_vst3sdk_hash.tar.gz"
-        "vst3-base-$_vst3_base_hash.tar.gz::https://github.com/sjoerdvankreel/vst3_base/archive/$_vst3_base_hash.tar.gz"
-        "vst3-cmake-$_vst3_cmake_hash.tar.gz::https://github.com/sjoerdvankreel/vst3_cmake/archive/$_vst3_cmake_hash.tar.gz"
-        "vst3-pluginterfaces-$_vst3_pluginterfaces_hash.tar.gz::https://github.com/sjoerdvankreel/vst3_pluginterfaces/archive/$_vst3_pluginterfaces_hash.tar.gz"
-        "vst3-public_sdk-$_vst3_public_sdk_hash.tar.gz::https://github.com/sjoerdvankreel/vst3_public_sdk/archive/$_vst3_public_sdk_hash.tar.gz"
         "xsimd-$_xsimd_hash.tar.gz::https://github.com/sjoerdvankreel/xsimd/archive/$_xsimd_hash.tar.gz"
 )
 sha256sums=('99fbc63485ebb9457dc602de6050873536692fc01b0b43fc36595cc7e90e9407'
@@ -46,11 +41,6 @@ sha256sums=('99fbc63485ebb9457dc602de6050873536692fc01b0b43fc36595cc7e90e9407'
             'd2a13207b0fe6d79107e2b5ff5adff1793527baa0aa934f90b3aea1b3955f357'
             '216914517b235b8c8dc3d70784bd4645f71373800a044d77745a9c95e10fe5a4'
             'b82f956e518e01949c2e86f9101014d50491aab55ed3d1b7632c7f8ce5d6e0cc'
-            '148c02bb9126a343e3cf014e2b9322ceaadc5f31d7b51a8710748804f60ccd13'
-            '3753d45a79b5e324c2843d74a18c8f1117fe0b1118fa9312658aecf6360ec603'
-            '91a18dba7e8363107bf2526bf31bc6bff71f2bcf11d618d5f3b82bd90998d618'
-            'ee70777eebb8450fc04fae2a6dd452f723d12bfb8222af443b8c1f8a9259089a'
-            '71319491b771068b8e2c5374c22830a339677e9d54c4cd33af4a0aa210e4c838'
             '2316f51eb6209b5df2e5eb30fae489d3e32173780e209ab4c4f1d9b6f0b448ca')
 _plugin_uri="$url"
 
@@ -67,12 +57,7 @@ prepare() {
   rm -rf lib/vst3sdk; ln -sf "$srcdir"/vst3sdk-$_vst3sdk_hash lib/vst3sdk
   rm -rf lib/xsimd; ln -sf "$srcdir"/xsimd-$_xsimd_hash lib/xsimd
 
-  cd lib/vst3sdk
-  rm -rf base; ln -sf "$srcdir"/vst3_base-$_vst3_base_hash base
-  rm -rf cmake; ln -sf "$srcdir"/vst3_cmake-$_vst3_cmake_hash cmake
-  rm -rf pluginterfaces; ln -sf "$srcdir"/vst3_pluginterfaces-$_vst3_pluginterfaces_hash pluginterfaces
-  rm -rf public.sdk; ln -sf "$srcdir"/vst3_public_sdk-$_vst3_public_sdk_hash public.sdk
-
+  rm -rf lib/vst3sdk; ln -sf /usr/src/vst3sdk lib/vst3sdk
 }
 
 build() {
