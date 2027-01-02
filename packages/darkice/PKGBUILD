@@ -9,7 +9,7 @@
 pkgbase=darkice
 pkgname=(darkice darksnow)
 pkgver=1.9
-pkgrel=1
+pkgrel=2
 pkgdesc='Reads live audio from backends, encodes it and streams it to a server'
 arch=(aarch64 armv6h armv7h x86_64)
 url='http://www.darkice.org/'
@@ -78,6 +78,7 @@ package_darkice() {
 package_darksnow() {
   depends+=(darkice glib2 gtk4 hicolor-icon-theme libgcc_s.so libgio-2.0.so libglib-2.0.so
             libgobject-2.0.so libgtk-4.so)
+  pkgdesc='GUI configuration and launcher application for darkice'
   cd $pkgbase-$pkgver/$pkgbase-gui
   make DESTDIR="$pkgdir" install
 }
