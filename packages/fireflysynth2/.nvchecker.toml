@@ -3,3 +3,4 @@ source = "github"
 github = "sjoerdvankreel/firefly-synth-2"
 use_max_tag = true
 prefix = "v"
+include_regex = "v?\d+(\.\d+)+"
