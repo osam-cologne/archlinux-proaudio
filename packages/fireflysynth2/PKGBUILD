@@ -12,8 +12,8 @@ pkgdesc="A semi-modular synthesizer and FX plugin "
 arch=(x86_64 aarch64)
 url="https://firefly-synth.com/"
 license=(MIT)
-depends=(fontconfig freetype2 glibc libgcc libstdc++ libx11 libxcursor libxext libxrandr
-         libxrender libxinerama)
+depends=(fontconfig freetype2 glibc libgcc libstdc++ libx11 libxcursor libxext libxi
+         libxrandr libxrender libxinerama)
 makedepends=(alsa-lib cmake ninja)
 groups=(pro-audio)
 _juce_hash='7aae7d8e8deb8413bb01633d2795ef9974a181c5'
