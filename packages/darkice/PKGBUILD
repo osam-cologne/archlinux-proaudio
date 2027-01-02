@@ -6,23 +6,35 @@
 # Contributor: speps <speps at aur dot archlinux dot org>
 # Contributor: B3l3tte <ouack23 at yahoo.fr>
 
-pkgname=darkice
-pkgver=1.8
+pkgbase=darkice
+pkgname=(darkice darksnow)
+pkgver=1.9
 pkgrel=1
 pkgdesc='Reads live audio from backends, encodes it and streams it to a server'
 arch=(aarch64 armv6h armv7h x86_64)
 url='http://www.darkice.org/'
 license=(GPL-3.0-or-later)
-depends=(alsa-lib faac flac glibc jack lame libfdk-aac libgcc libpulse libsamplerate libstdc++
-         libvorbis openssl opus twolame)
+depends=(glibc libgcc)
+makedepends=(alsa-lib faac flac glib2 gtk4 jack lame libfdk-aac libpulse libsamplerate libvorbis
+             openssl opus twolame)
 checkdepends=(python)
-source=("$pkgname-$pkgver.tar.gz::https://github.com/rafael2k/$pkgname/archive/refs/tags/v$pkgver.tar.gz"
+source=("$pkgbase-$pkgver.tar.gz::https://github.com/rafael2k/$pkgname/archive/refs/tags/v$pkgver.tar.gz"
         'darkice@.service')
-sha256sums=('e6fbe6580959bc68832642a1c5bf953135ec5b05ccea654ea9d7ff91c8d1b609'
+sha256sums=('e5d9e0fa56f03726a690bf64de160078afc62a2ef7332e4f9763b4476b753b7a'
             '7c65f92c885ed7e141d3289fd8e108dc3d7c19d5c4b3f948e7ce3ad6c653cd12')
 
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
 build() {
-  cd $pkgname-$pkgver/darkice
+  cd $pkgbase-$pkgver
   export CXXFLAGS="$CXXFLAGS -std=c++11"
   ./autogen.sh \
     --prefix=/usr \
@@ -45,17 +57,27 @@ build() {
 }
 
 check() {
-  cd $pkgname-$pkgver/darkice
+  cd $pkgbase-$pkgver/$pkgbase
   export CXXFLAGS="$CXXFLAGS -std=c++11"
   make check
 }
 
-package() {
-  depends+=(libasound.so libcrypto.so libfaac.so libfdk-aac.so libFLAC.so libgcc_s.so
-            libjack.so libmp3lame.so libogg.so libopus.so libpulse-simple.so libpulse.so
-            libsamplerate.so libssl.so libstdc++.so libtwolame.so libvorbis.so libvorbisenc.so)
-  cd $pkgname-$pkgver/darkice
+package_darkice() {
+  depends+=(alsa-lib faac flac jack lame libfdk-aac libpulse libsamplerate  libstdc++ libvorbis
+            openssl opus twolame libasound.so libcrypto.so libfaac.so libfdk-aac.so libFLAC.so
+            libgcc_s.so libjack.so libmp3lame.so libogg.so libopus.so libpulse-simple.so
+            libpulse.so libsamplerate.so libssl.so libstdc++.so libtwolame.so libvorbis.so
+            libvorbisenc.so)
+  optdepends=('darksnow: for a GUI configuration and launcher application')
+  cd $pkgbase-$pkgver/$pkgbase
   make DESTDIR="$pkgdir" install
   # systemd service
   install -Dm644 "$srcdir"/darkice@.service -t "$pkgdir"/usr/lib/systemd/user
+}
+
+package_darksnow() {
+  depends+=(darkice glib2 gtk4 hicolor-icon-theme libgcc_s.so libgio-2.0.so libglib-2.0.so
+            libgobject-2.0.so libgtk-4.so)
+  cd $pkgbase-$pkgver/$pkgbase-gui
+  make DESTDIR="$pkgdir" install
 }
