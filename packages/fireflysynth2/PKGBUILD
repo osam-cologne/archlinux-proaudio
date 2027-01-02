@@ -1,0 +1,106 @@
+# Maintainer: OSAMC <https://github.com/osam-cologne/archlinux-proaudio>
+# Contributor: Christopher Arndt <osam -at- chrisarndt -dot- de>
+
+_projname=FireflySynth2
+_sourcedir=firefly-synth-2
+pkgbase=${_projname,,}
+pkgname=($pkgbase $pkgbase-clap $pkgbase-vst3)
+pkgver=2.1.9.beta.1
+_pkgver=${pkgver/.beta./-beta-}
+pkgrel=1
+pkgdesc="A semi-modular synthesizer and FX plugin "
+arch=(x86_64 aarch64)
+url="https://firefly-synth.com/"
+license=(MIT)
+depends=(fontconfig freetype2 glibc libgcc libstdc++ libx11 libxcursor libxext libxi
+         libxrandr libxrender libxinerama)
+makedepends=(alsa-lib cmake ninja vst3sdk)
+groups=(pro-audio)
+_juce_hash='7aae7d8e8deb8413bb01633d2795ef9974a181c5'
+_clap_hash='a47f6badb49d948fd009998f28309cdab78979c9'
+_clap_helpers_hash='c35dd4906bd8efbb900cb2b89e680fed463cc8b1'
+_mts_esp_hash='f214739b8832e7f297cb9970d0c0efbf783f1462'
+_readerwriterqueue_hash='09911655b8dc1bffcd1e96c29d9c796ec8019d18'
+_vst3sdk_hash='75b0143d73c00a21a84320ffe0f9cb79826c301e'
+_vst3_base_hash='fcf9da0bd27a16f7f03773a3a39822f28f5c8477'
+_vst3_cmake_hash='ef9f070d1215e0e0b723cb153a3ca28427063e5d'
+_vst3_pluginterfaces_hash='4f547e8e102b47de4a8b8aaf343c73b700786372'
+_vst3_public_sdk_hash='586dc5e6c8012c3e4b01c79389375cbe96bdb1da'
+_xsimd_hash='3b3151ff665514a00a437cc985f47b7de99b772b'
+source=("$pkgbase-$pkgver.tar.gz::https://github.com/sjoerdvankreel/firefly-synth-2/archive/refs/tags/v$_pkgver.tar.gz"
+        "clap-$_clap_hash.tar.gz::https://github.com/sjoerdvankreel/clap/archive/$_clap_hash.tar.gz"
+        "clap-helpers-$_clap_helpers_hash.tar.gz::https://github.com/sjoerdvankreel/clap-helpers/archive/$_clap_helpers_hash.tar.gz"
+        "JUCE-$_juce_hash.tar.gz::https://github.com/sjoerdvankreel/JUCE/archive/$_juce_hash.tar.gz"
+        "MTS-ESP-$_mts_esp_hash.tar.gz::https://github.com/sjoerdvankreel/MTS-ESP/archive/$_mts_esp_hash.tar.gz"
+        "readerwriterqueue-$_readerwriterqueue_hash.tar.gz::https://github.com/sjoerdvankreel/readerwriterqueue/archive/$_readerwriterqueue_hash.tar.gz"
+        "xsimd-$_xsimd_hash.tar.gz::https://github.com/sjoerdvankreel/xsimd/archive/$_xsimd_hash.tar.gz"
+)
+sha256sums=('99fbc63485ebb9457dc602de6050873536692fc01b0b43fc36595cc7e90e9407'
+            '515a92c8f0f82ed5078721a878b209eddfbba862ad4dbc2991af22e2963d4786'
+            '3f7558a2f7e01120241abf4e5f84019d29a9b52e6a72199b9261143f92a0a83e'
+            'd2a13207b0fe6d79107e2b5ff5adff1793527baa0aa934f90b3aea1b3955f357'
+            '216914517b235b8c8dc3d70784bd4645f71373800a044d77745a9c95e10fe5a4'
+            'b82f956e518e01949c2e86f9101014d50491aab55ed3d1b7632c7f8ce5d6e0cc'
+            '2316f51eb6209b5df2e5eb30fae489d3e32173780e209ab4c4f1d9b6f0b448ca')
+_plugin_uri="$url"
+
+prepare() {
+  cd $_sourcedir-$_pkgver
+  # Disable building clap-validator unnecessarily
+  sed -e '/find_program(FB_CARGO_EXECUTABLE/d' -i CMakeLists.txt
+
+  rm -rf lib/clap; ln -sf "$srcdir"/clap-$_clap_hash lib/clap
+  rm -rf lib/clap-helpers; ln -sf "$srcdir"/clap-helpers-$_clap_helpers_hash lib/clap-helpers
+  rm -rf lib/JUCE; ln -sf "$srcdir"/JUCE-$_juce_hash lib/JUCE
+  rm -rf lib/MTS-ESP; ln -sf "$srcdir"/MTS-ESP-$_mts_esp_hash lib/MTS-ESP
+  rm -rf lib/readerwriterqueue; ln -sf "$srcdir"/readerwriterqueue-$_readerwriterqueue_hash lib/readerwriterqueue
+  rm -rf lib/vst3sdk; ln -sf "$srcdir"/vst3sdk-$_vst3sdk_hash lib/vst3sdk
+  rm -rf lib/xsimd; ln -sf "$srcdir"/xsimd-$_xsimd_hash lib/xsimd
+
+  rm -rf lib/vst3sdk; ln -sf /usr/src/vst3sdk lib/vst3sdk
+}
+
+build() {
+  cmake \
+    -B $pkgbase-build \
+    -S $_sourcedir-$_pkgver \
+    -G Ninja \
+    -W no-author \
+    -D CMAKE_INSTALL_PREFIX=/usr \
+    -D CMAKE_BUILD_TYPE=Release \
+    -D FB_WARN_AS_ERROR=0 \
+    -D FB_ENABLE_ASAN=1 \
+    -D FB_CARGO_EXECUTABLE=FALSE
+  cmake --build $pkgbase-build
+}
+
+package_fireflysynth2() {
+  depends=($pkgbase-clap $pkgbase-vst3)
+  cd $_sourcedir-$_pkgver
+  install -vDm 644 README.md changelog.txt -t "$pkgdir"/usr/share/doc/$pkgname
+  install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}
+
+package_fireflysynth2-clap() {
+  pkgdesc+=' - CLAP'
+  groups+=(clap-plugins)
+  depends+=(libfontconfig.so libfreetype.so)
+  optdepends+=('clap-host: to load CLAP plugin')
+  cd $_sourcedir-$_pkgver
+  install -vdm 755 "$pkgdir"/usr/lib/clap
+  cp -r --preserve=mode dist/Linux/Release/$_projname.clap "$pkgdir"/usr/lib/clap
+  cp -r --preserve=mode dist/Linux/Release/${_projname}FX.clap "$pkgdir"/usr/lib/clap
+  install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}
+
+package_fireflysynth2-vst3() {
+  pkgdesc+=' - VST3'
+  groups+=(vst3-plugins)
+  depends+=(libfontconfig.so libfreetype.so)
+  optdepends+=('vst3-host: to load VST3 plugin')
+  cd $_sourcedir-$_pkgver
+  install -vdm 755 "$pkgdir"/usr/lib/vst3
+  cp -r --preserve=mode dist/Linux/Release/$_projname.vst3 "$pkgdir"/usr/lib/vst3
+  cp -r --preserve=mode dist/Linux/Release/${_projname}FX.vst3 "$pkgdir"/usr/lib/vst3
+  install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}
