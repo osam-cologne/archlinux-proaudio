@@ -7,7 +7,7 @@
 # Contributor: B3l3tte <ouack23 at yahoo.fr>
 
 pkgname=darkice
-pkgver=1.8
+pkgver=1.9
 pkgrel=1
 pkgdesc='Reads live audio from backends, encodes it and streams it to a server'
 arch=(aarch64 armv6h armv7h x86_64)
@@ -18,7 +18,7 @@ depends=(alsa-lib faac flac glibc jack lame libfdk-aac libgcc libpulse libsample
 checkdepends=(python)
 source=("$pkgname-$pkgver.tar.gz::https://github.com/rafael2k/$pkgname/archive/refs/tags/v$pkgver.tar.gz"
         'darkice@.service')
-sha256sums=('e6fbe6580959bc68832642a1c5bf953135ec5b05ccea654ea9d7ff91c8d1b609'
+sha256sums=('e5d9e0fa56f03726a690bf64de160078afc62a2ef7332e4f9763b4476b753b7a'
             '7c65f92c885ed7e141d3289fd8e108dc3d7c19d5c4b3f948e7ce3ad6c653cd12')
 
 build() {
